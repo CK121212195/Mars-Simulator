@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-YD4BE7MZR0"></script>
+  <script>
+    window.dataLayer = window.dataLayer ||[];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-YD4BE7MZR0');
+  </script>
+  
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🚀 MARS SIMULATOR</title>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+JP:wght@700&display=swap" rel="stylesheet">
+  
+  <style>
+    body { margin:0; padding:0; font-family:'Noto Sans JP',sans-serif; background:#0a0a1f; color:#fff; text-align:center; display:flex; flex-direction:column; align-items:center; min-height:100vh; overflow-x:hidden; }
+    h1 { font-family:'Press Start 2P',cursive; color:#ff4500; margin:20px 0 5px; font-size:1.7rem; text-shadow:0 0 15px #ff4500; }
+    .subtitle { color:#00ffcc; font-size:0.95rem; margin-bottom:15px; }
+    .global-stats { background:#1a1a2e; padding:12px 25px; border-radius:10px; border:2px solid #00ffcc; margin:10px 0; width:85%; max-width:400px; }
+    .total-number { color:#ffd700; font-size:1.6rem; font-family:'Press Start 2P',cursive; }
+    .stage { width:320px; height:190px; background:#3a2a1f; border:4px solid #ff4500; margin:20px 0; position:relative; overflow:hidden; border-radius:10px; }
+    .mars { font-size:130px; transition:all 0.8s ease; }
+    .build-effect { animation:buildAnim 2.8s forwards; }
+    @keyframes buildAnim { 0%{transform:scale(0.5) rotate(-15deg);opacity:0.4;} 60%{transform:scale(1.2) rotate(8deg);} 100%{transform:scale(1) rotate(0);} }
+    .btn-group { display:flex; flex-direction:column; gap:14px; width:90%; max-width:360px; }
+    .btn { background:#ff4500; color:#111; border:none; padding:16px; font-size:1.05rem; font-weight:bold; border-radius:6px; cursor:pointer; text-transform:uppercase; box-shadow:0 5px 20px rgba(255,69,0,0.5); font-family:'Press Start 2P',cursive; transition:0.2s; }
+    .btn:active { transform:translateY(4px); box-shadow:none; }
+    .btn-chad { background:#00ffcc; color:#111; }
+    .btn-whale { background:#ffd700; color:#111; }
+    .btn-free { background:#00ff88; color:#111; }
+    .invoice-container, #result-screen { display:none; background:#1a1a2e; padding:20px; border-radius:12px; margin:15px 0; width:85%; max-width:360px; border:2px solid #00ffcc; }
+    .qr-box img { border:6px solid #fff; border-radius:8px; width:210px; height:210px; }
+    .colony-img { width:100%; max-height:230px; border:3px solid #ff4500; border-radius:8px; margin:15px 0; }
+    .quote { font-style:italic; color:#ffd700; margin:15px 0; line-height:1.5; font-size:0.95rem; }
+    .leaderboard { width:85%; max-width:400px; background:#1a1a2e; padding:20px; border-radius:12px; margin:30px 0; border:2px solid #ff4500; }
+  </style>
+</head>
+<body>
+  <h1>🚀 MARS SIMULATOR</h1>
+  <p class="subtitle">Build Your Martian Empire • Powered by Bitcoin</p>
+
+  <div class="global-stats">
+    Total Sats Sent to Mars<br>
+    <div class="total-number"><span id="total-sats">0</span> sats</div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="mars" id="mars">🌑</div>
+  </div>
+
+  <div class="btn-group" id="action-area">
+    <button class="btn btn-free" id="free-btn" onclick="playFree()" style="display:none;">
+      FREE LANDING<br><span style="font-size:0.65rem;">(First Starship - No sats)</span>
+    </button>
+    <div id="paid-btns" style="display:none; flex-direction:column; gap:14px;">
+      <button class="btn" onclick="generateInvoice(100, 'Basic Habitat')">LAUNCH 100 SATS<br><span style="font-size:0.65rem;">Pleb Module</span></button>
+      <button class="btn btn-chad" onclick="generateInvoice(1000, 'Gigafactory Mini')">LAUNCH 1,000 SATS<br><span style="font-size:0.65rem;">Chad Fleet</span></button>
+      <button class="btn btn-whale" onclick="generateInvoice(10000, 'Full Dome')">LAUNCH 10,000 SATS<br><span style="font-size:0.65rem;">Whale Empire</span></button>
+    </div>
+  </div>
+
+  <div class="invoice-container" id="invoice-container">
+    <div class="qr-box"><a id="lightning-link" href="#"><img id="qr-code" src=""></a></div>
+    <p style="font-size:0.8rem;margin:10px 0;">Tap QR to pay with Lightning</p>
+    <textarea id="invoice-text" readonly onclick="this.select()" style="width:100%;height:45px;background:#111;color:#0f0;border:1px solid #0f0;font-family:monospace;font-size:0.85rem;"></textarea>
+    <button class="btn" style="width:100%;margin-top:12px;" onclick="verifyPayment()">VERIFY PAYMENT</button>
+  </div>
+
+  <div id="result-screen">
+    <h2 style="color:#00ffcc;font-family:'Press Start 2P',cursive;">STARSHIP LANDED SUCCESSFULLY!</h2>
+    <img id="colony-image" class="colony-img" src="" alt="Your Mars Colony">
+    <p id="event-quote" class="quote"></p>
+
+    <div id="name-form" style="display:none;">
+      <p style="font-size:0.85rem;">Engrave your name on the Mars Leaderboard</p>
+      <input type="text" id="pleb-name" placeholder="Name or npub" maxlength="20" style="width:85%;padding:12px;background:#111;color:#fff;border:2px solid #ff4500;border-radius:6px;text-align:center;">
+      <button class="btn" style="width:100%;margin-top:10px;" onclick="submitScore()">ENGRAVE ON MARS</button>
+    </div>
+
+    <div id="free-actions" style="display:none;width:100%;margin-top:15px;">
+      <p style="color:#ff4500;font-size:0.85rem;">Free landing complete.<br>Pay sats to build a real empire!</p>
+      <button class="btn btn-whale" style="width:100%;margin:8px 0;" onclick="location.reload()">LAUNCH REAL STARSHIP 🚀</button>
+      <button class="btn" style="width:100%;" onclick="shareToX()">SHARE TO X</button>
+    </div>
+
+    <div id="paid-actions" style="display:none;width:100%;margin-top:15px;">
+      <button class="btn" style="width:100%;margin:8px 0;" onclick="shareToX()">SHARE MY COLONY TO X</button>
+      <button class="btn btn-chad" style="width:100%;" onclick="location.reload()">BUILD MORE ON MARS</button>
+    </div>
+  </div>
+
+  <div class="leaderboard">
+    <h2 style="color:#ffd700;">🏆 MARS LEADERBOARD</h2>
+    <div id="leaderboard-content">Loading colonies...</div>
+  </div>
+
+  <script>
+    // ★★★ ここにあなたの新しいGASのURLを貼ってください ★★★
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbySQwZX7Lo0ph5vsCp5eccI4S3lAJ1l4sxqr8t-SZTkNPCqI-0ZUdY-6dOyZ_uD0UuG/exec";
+    
+    const LNBITS_API_KEY = "67e5b0ad270f44d19e6d768bb3314e49";
+    const LNBITS_API_URL = "https://demo.lnbits.com/api/v1/payments";
+
+    let currentPaymentHash = "";
+    let isBuilding = false;
+    let currentBuildData = { sats: 0, module: "", meme: null };
+
+    const buildMemes = [
+      { img: "https://media.giphy.com/media/3o6gDWzmAzrpi5DQU8/giphy.gif", quote: "Fiat is for Earth. Bitcoin powers Mars." },
+      { img: "https://media.giphy.com/media/Y2ZUWLrTy63j9T6qrK/giphy.gif", quote: "Money printer go BRRR... on Earth. On Mars we use sats." },
+      { img: "https://media.giphy.com/media/trN9ht5RlE3Dcwavg2/giphy.gif", quote: "If you don't believe in multi-planetary life..." },
+      { img: "https://media.giphy.com/media/5efT8LI3xGIG4/giphy.gif", quote: "There is no second best planet." },
+      { img: "https://media.giphy.com/media/VTxmwaCEwSlZm/giphy.gif", quote: "Have fun staying on Earth, pleb." },
+      { img: "https://media.giphy.com/media/sa6TjxRmvFcYg/giphy.gif", quote: "I'm not leaving Earth... wait, yes I am. To Mars." },
+      { img: "https://media.giphy.com/media/7FBY7h5Psqd20/giphy.gif", quote: "Tick tock... next Starship." },
+      { img: "https://media.giphy.com/media/xT0xeJpnrWC4XWblOU/giphy.gif", quote: "Simulation probability just increased to 69%." }
+    ];
+
+    window.onload = () => { checkFirstTime(); fetchStats(); };
+
+    function checkFirstTime() {
+      if (!localStorage.getItem('mars_simulator_played')) {
+        document.getElementById('free-btn').style.display = 'block';
+      } else {
+        document.getElementById('paid-btns').style.display = 'flex';
+      }
+    }
+
+    function playFree() {
+      if (isBuilding) return;
+      isBuilding = true;
+      localStorage.setItem('mars_simulator_played', 'true');
+      currentBuildData.sats = 0;
+      currentBuildData.module = "First Landing Module";
+      document.getElementById('action-area').style.display = 'none';
+      executeBuild();
+    }
+
+    function generateInvoice(sats, module) {
+      if (isBuilding) return;
+      currentBuildData.sats = sats;
+      currentBuildData.module = module;
+      document.getElementById('action-area').style.display = 'none';
+      document.getElementById('invoice-container').style.display = 'block';
+
+      fetch(LNBITS_API_URL, {
+        method:"POST",
+        headers:{"X-Api-Key":LNBITS_API_KEY,"Content-Type":"application/json"},
+        body:JSON.stringify({out:false, amount:sats, memo:`Mars: ${module} 🚀`})
+      })
+      .then(r=>r.json())
+      .then(data=>{
+        currentPaymentHash = data.payment_hash;
+        const inv = data.payment_request;
+        document.getElementById('qr-code').src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=lightning:${inv}`;
+        document.getElementById('lightning-link').href = `lightning:${inv}`;
+        document.getElementById('invoice-text').value = inv;
+        setTimeout(()=>window.location.href=`lightning:${inv}`,800);
+        pollPaymentStatus();
+      })
+      .catch(()=> {alert("Invoice failed"); location.reload();});
+    }
+
+    function pollPaymentStatus() {
+      const int = setInterval(()=>{
+        fetch(`${LNBITS_API_URL}/${currentPaymentHash}`,{method:"GET",headers:{"X-Api-Key":LNBITS_API_KEY}})
+        .then(r=>r.json())
+        .then(d=>{ if(d.paid && !isBuilding){ isBuilding=true; clearInterval(int); executeBuild(); }})
+        .catch(()=>{});
+      },3000);
+    }
+
+    function verifyPayment() {
+      if(!currentPaymentHash || isBuilding) return;
+      fetch(`${LNBITS_API_URL}/${currentPaymentHash}`,{method:"GET",headers:{"X-Api-Key":LNBITS_API_KEY}})
+      .then(r=>r.json())
+      .then(d=>{ if(d.paid && !isBuilding){ isBuilding=true; executeBuild(); } else { alert("Not paid yet"); }});
+    }
+
+    function executeBuild() {
+      document.getElementById('invoice-container').style.display = 'none';
+      const mars = document.getElementById('mars');
+      mars.classList.add('build-effect');
+      mars.innerText = '🚀';
+
+      const meme = buildMemes[Math.floor(Math.random()*buildMemes.length)];
+      currentBuildData.meme = meme;
+
+      setTimeout(()=>{
+        document.getElementById('colony-image').src = meme.img;
+        document.getElementById('event-quote').innerHTML = `"${meme.quote}"`;
+        document.getElementById('result-screen').style.display = 'block';
+
+        if(currentBuildData.sats === 0){
+          document.getElementById('free-actions').style.display = 'block';
+        } else {
+          document.getElementById('name-form').style.display = 'block';
+        }
+      }, 2400);
+    }
+
+    function submitScore() {
+      let name = (document.getElementById('pleb-name').value.trim() || "Anonymous Martian");
+      const url = `${GAS_URL}?action=record&name=${encodeURIComponent(name)}&sats=${currentBuildData.sats}&module=${encodeURIComponent(currentBuildData.module)}`;
+      fetch(url).then(()=> {
+        document.getElementById('name-form').style.display = 'none';
+        document.getElementById('paid-actions').style.display = 'block';
+        fetchStats();
+      }).catch(()=> {
+        alert("Save failed but colony is built!");
+        document.getElementById('name-form').style.display = 'none';
+        document.getElementById('paid-actions').style.display = 'block';
+      });
+    }
+
+    function shareToX() {
+      const satsText = currentBuildData.sats > 0 ? `${currentBuildData.sats} sats` : "FREE";
+      const text = `I just built ${currentBuildData.module} on Mars for ${satsText}! 🚀\n\n"${currentBuildData.meme.quote}"\n\nMulti-planetary life starts with Bitcoin. #Bitcoin #Mars #SpaceX`;
+      window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=https://ck121212195.github.io/あなたの新しいリポジトリ名/`, '_blank');
+    }
+
+    function fetchStats() {
+      fetch(`${GAS_URL}?action=getStats`)
+      .then(r=>r.json())
+      .then(data=>{
+        document.getElementById('total-sats').innerText = (data.totalSats||0).toLocaleString();
+        const container = document.getElementById('leaderboard-content');
+        container.innerHTML = data.leaderboard && data.leaderboard.length > 0 
+          ? data.leaderboard.map((u,i)=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #555;${i===0?'color:#ffd700;font-size:1.1rem;':''}"><span>${i===0?'👑':'#'+(i+1)} ${u.name}</span><span>${u.sats} sats</span></div>`).join('')
+          : "No colonies yet. Be the first Martian!";
+      })
+      .catch(()=>{});
+    }
+  </script>
+</body>
+</html>
